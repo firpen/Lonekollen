@@ -24,5 +24,11 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
         return employee;
     }
 
+    [HttpGet("role/{role}")]
+    public ActionResult<List<Employee>> GetEmployeesByRole(string role)
+    {
+        return employeeService.GetByRoll(role);
+    }
+
 
 }
