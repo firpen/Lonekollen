@@ -49,8 +49,9 @@ Frontend (kör i `lonekollen/`):
 ### Backend
 - `Program.cs`: registrerar tjänsterna (DI), OpenAPI (bara i Development) och controllers
 - `Controllers/EmployeeController.cs`: `GET /api/employee` och `GET /api/employee/{id}`
-- `Service/EmployeeService.cs`: läser just nu från en hårdkodad lista i minnet och är registrerad som singleton
-- `Data/LonekollenDbContext.cs`: EF Core-kontext med `Employees`. Den är registrerad men används inte än, och connection-strängen `LonekollenDb` saknas i appsettings (lägg den i user secrets)
+- `Service/EmployeeService.cs`: hämtar anställda från databasen via `LonekollenDbContext` och är registrerad som scoped
+- `Data/LonekollenDbContext.cs`: EF Core-kontext med `Employees`. Tre anställda seedas med `HasData` i `OnModelCreating`. Connection-strängen `LonekollenDb` ligger i user secrets, inte i appsettings
+- `Migrations/`: `InitialCreate` och `SeedEmployees`. Kör `dotnet ef database update` för att skapa databasen
 - `Models/Employee.cs`: innehåller `Id`, `Namn`, `Roll` och `Lon` (decimal)
 - `WeatherForecast.cs` blev kvar från mallen och kan tas bort
 
@@ -68,4 +69,4 @@ Frontend (kör i `lonekollen/`):
 
 ## Möjliga nästa steg
 - Koppla frontend till API:t med `HttpClient` (och CORS i backend). Det övar Observables, som behövs för att förstå `Subject`.
-- Byta `EmployeeService` mot `LonekollenDbContext` och lägga till migrationer
+- Göra databasanropen asynkrona (`ToListAsync`, `async`/`await`)
