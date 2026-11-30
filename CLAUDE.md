@@ -15,10 +15,10 @@ Följande används mycket i SD Worx löneapp och ska tränas i det här projekte
 
 | Koncept | Hur det kan övas här |
 |---|---|
-| `@Input` | Skicka vald anställd till `Detaljpanel` (görs redan) |
-| `@Output` + `EventEmitter` | `AnstalldKort` talar om för föräldern att ett kort har klickats |
+| `@Input` | Skicka en anställd från en lista till en barnkomponent, till exempel ett kort eller en detaljpanel |
+| `@Output` + `EventEmitter` | En barnkomponent talar om för föräldern att något har klickats eller valts |
 | `Subject` / `BehaviorSubject` | En service som delar data mellan komponenter som inte är förälder och barn, till exempel "vald anställd" eller notiser |
-| `ngOnChanges` | `Detaljpanel` räknar om nettolön, skatt och annat när `@Input` ändras |
+| `ngOnChanges` | En komponent räknar om nettolön, skatt och annat när ett `@Input` ändras |
 | Breadcrumbs | Brödsmulor byggs från routerns `data` och `ActivatedRoute`, till exempel Anställda › Anna Svensson › Lönespec |
 | `setTimeout(() => ...)` | Notiser som försvinner efter några sekunder. Förstå också varför `setTimeout` ibland används för att skjuta upp kod till nästa change detection-varv |
 | Bootstrap | Layout, kort, tabeller och breadcrumb-komponenten |
@@ -57,10 +57,11 @@ Frontend (kör i `lonekollen/`):
 
 ### Frontend
 - Appen använder **NgModules** (`app-module.ts`, `standalone: false`), inte standalone-komponenter. Nya komponenter ska deklareras i `AppModule`.
-- Routing finns i `app-routing-module.ts`: `/anstallda` och `/anstallda/:id/lonespec`
-- `sidor/` innehåller sidkomponenter som routern visar. Återanvändbara komponenter (`anstalld-kort`, `detaljpanel`) ligger direkt i `src/app/`.
-- `anstalld-service.ts` använder hårdkodad data och anropar ännu inte API:t
-- Modellen `Anstalld` (`anstalld.ts`) motsvarar backendens `Employee`, med fält i camelCase
+- Routing finns i `app-routing-module.ts`: `/anstallda` visar `Employees`
+- Komponenter ligger i `src/app/components/`, till exempel `components/employees/` (listan över anställda)
+- Appen byggs om från grunden. De tidigare testkomponenterna för `@Input`/`@Output` (`AnstalldKort`, `Detaljpanel`, `AnstalldaSida`, `LonespecSida`) är borttagna men finns i git-historiken.
+- `anstalld-service.ts`: `getEmployees()` hämtar `GET /api/employee` med `HttpClient` och returnerar en Observable
+- Modellen `Anstalld` (`models/anstalld.ts`) motsvarar backendens `Employee`, med fält i camelCase
 
 ## Konventioner
 - Domännamnen är på **svenska**, till exempel `Anstalld`, `hamtaMedId`, `Namn` och `Lon`. Fortsätt med det i ny kod, även om vissa klassnamn i backend är på engelska (`Employee`, `EmployeeService`).
@@ -68,5 +69,5 @@ Frontend (kör i `lonekollen/`):
 - C# använder nullable reference types, file-scoped namespaces och primary constructors
 
 ## Möjliga nästa steg
-- Koppla frontend till API:t med `HttpClient` (och CORS i backend). Det övar Observables, som behövs för att förstå `Subject`.
+- Slå på CORS i backend så att `Employees` kan hämta från API:t, och visa listan i HTML:en
 - Göra databasanropen asynkrona (`ToListAsync`, `async`/`await`)
