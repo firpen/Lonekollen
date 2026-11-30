@@ -1,17 +1,18 @@
 import { Injectable } from '@angular/core';
-import { Anstalld } from './anstalld';
+import { Anstalld } from './models/anstalld';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnstalldService {
-  anstallda: Anstalld[] = [
-    { id: 1, namn: 'Anna Svensson', roll: 'Lönekonsult', lon: 25000 },
-    { id: 2, namn: 'Erik Berg', roll: 'Utvecklare', lon: 32000 },
-    { id: 3, namn: 'Sara Lind', roll: 'HR-specialist', lon: 29500 },
-  ];
 
-  hamtaMedId(id: number): Anstalld | undefined {
-    return this.anstallda.find((a) => a.id === id);
+  constructor(private http: HttpClient) { }
+
+  private apiUrl = 'http://localhost:5137/api/employee';
+
+  getEmployees(): Observable<Anstalld[]> {
+    return this.http.get<Anstalld[]>(this.apiUrl);
   }
 }

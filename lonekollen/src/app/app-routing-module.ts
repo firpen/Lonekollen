@@ -1,12 +1,10 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { AnstalldaSida } from './sidor/anstallda-sida/anstallda-sida';
-import { LonespecSida } from './sidor/lonespec-sida/lonespec-sida';
+import { Employees } from './components/employees/employees';
 
 const routes: Routes = [
-  { path: '', redirectTo: 'anstallda', pathMatch: 'full' },
-  { path: 'anstallda', component: AnstalldaSida },
-  { path: 'anstallda/:id/lonespec', component: LonespecSida },
+  { path: '', redirectTo: 'anstallda', pathMatch: 'full'},
+  { path: 'anstallda', component: Employees },
 ];
 
 @NgModule({

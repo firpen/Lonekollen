@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { LonespecSida } from './lonespec-sida';
+import { Employees } from './employees';
 
-describe('LonespecSida', () => {
-  let component: LonespecSida;
-  let fixture: ComponentFixture<LonespecSida>;
+describe('Employees', () => {
+  let component: Employees;
+  let fixture: ComponentFixture<Employees>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [LonespecSida],
+      declarations: [Employees],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(LonespecSida);
+    fixture = TestBed.createComponent(Employees);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
