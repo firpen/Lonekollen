@@ -20,6 +20,13 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddScoped<EmployeeService>();
 
+builder.Services.AddCors(options =>
+{
+  options.AddPolicy("AngularApp", policy => policy.WithOrigins("http://localhost:4200")
+  .AllowAnyHeader()
+  .AllowAnyMethod());
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -27,6 +34,8 @@ if (app.Environment.IsDevelopment())
 {
   app.MapOpenApi();
 }
+
+app.UseCors("AngularApp");
 
 app.UseHttpsRedirection();
 

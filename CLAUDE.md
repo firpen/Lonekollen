@@ -4,6 +4,7 @@ Lönekollen är en app för att visa anställda och deras lönespecifikationer. 
 
 ## Hur AI:n ska hjälpa till
 - Utvecklaren är **nybörjare**: har läst 1 år, främst **Java**, och har bara 1–2 månaders erfarenhet av Angular. C# är nytt.
+- **Utvecklaren skriver koden själv.** Ändra inte i projektets filer om utvecklaren inte uttryckligen ber om det. Guida i stället: förklara, peka ut fil och plats, och visa gärna korta exempel.
 - **Förklara, skriv inte bara kod.** Berätta varför en lösning fungerar och vad koncepten heter. Jämför gärna C# med Java (till exempel LINQ jämfört med Java Streams, properties jämfört med getters och setters).
 - Gör små ändringar i taget som utvecklaren kan följa. Föreslå hellre nästa steg än att bygga allt på en gång.
 - Välj vanliga och tydliga mönster före smarta lösningar. Om en kortare eller modernare lösning finns, nämn den, men börja med den som är lättast att förstå.
