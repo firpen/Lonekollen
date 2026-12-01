@@ -1,4 +1,4 @@
-import { NgModule, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { NgModule, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
 
@@ -9,7 +9,7 @@ import { Employees } from './components/employees/employees';
 @NgModule({
   declarations: [App, Employees],
   imports: [BrowserModule, AppRoutingModule],
-  providers: [provideBrowserGlobalErrorListeners(), provideHttpClient()],
+  providers: [provideBrowserGlobalErrorListeners(), provideHttpClient(), provideZoneChangeDetection(),],
   bootstrap: [App],
 })
 export class AppModule {}

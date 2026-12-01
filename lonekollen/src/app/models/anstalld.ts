@@ -1,5 +1,6 @@
 export interface Anstalld {
-    name: String,
+    namn: String,
     id: number,
-    role: String
+    roll: String,
+    lon: number
 }

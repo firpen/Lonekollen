@@ -26,6 +26,12 @@ Följande används mycket i SD Worx löneapp och ska tränas i det här projekte
 | LINQ | Filtrera, summera och gruppera i backend med `Where`, `Select`, `Sum` och `GroupBy`, till exempel lönekostnad per roll |
 | Stored procedures | Skriv en procedur i SQL Server (till exempel `sp_BeraknaLonespec` eller lönekostnad per månad), lägg den i en EF Core-migration och anropa den med `FromSql` och `ExecuteSql`. Jämför med samma logik skriven i LINQ. Kräver att databasen är på plats först. |
 
+### Att repetera
+Koncept som utvecklaren var osäker på i quizet 2026-12-01. Ta gärna upp dem igen i en kort fråga eller när de dyker upp i koden.
+- **`?` i C# (nullable reference types):** `Employee?` säger till kompilatorn att värdet kan vara `null`, och kompilatorn varnar om det används utan null-kontroll. Det skyddar inte mot krascher. Det är null-kontrollen (`if (x == null)`) som gör det.
+- **Pipelinen i `Program.cs`:** Före `builder.Build()` registreras tjänster i DI-containern. Efter `Build()` byggs pipelinen av middleware (`app.Use...`, `app.Map...`) som varje request går igenom uppifrån och ned. Ordningen spelar roll.
+- **`[Route("api/[controller]")]`:** Kunde URL:en men inte varför. `[controller]` ersätts med klassnamnet utan ändelsen `Controller`.
+
 Lönedomänen som appen kan växa mot: bruttolön, preliminärskatt, nettolön, arbetsgivaravgift, semester, frånvaro och lönespecifikation per månad. Håll beräkningarna förenklade och skriv tydligt i koden att de är förenklade.
 
 Repot har två delar:
