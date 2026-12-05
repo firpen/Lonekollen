@@ -25,6 +25,10 @@ Följande används mycket i SD Worx löneapp och ska tränas i det här projekte
 | Bootstrap | Layout, kort, tabeller och breadcrumb-komponenten |
 | LINQ | Filtrera, summera och gruppera i backend med `Where`, `Select`, `Sum` och `GroupBy`, till exempel lönekostnad per roll |
 | Stored procedures | Skriv en procedur i SQL Server (till exempel `sp_BeraknaLonespec` eller lönekostnad per månad), lägg den i en EF Core-migration och anropa den med `FromSql` och `ExecuteSql`. Jämför med samma logik skriven i LINQ. Kräver att databasen är på plats först. |
+| `using` | Två betydelser i C#: `using X;` överst i filen motsvarar `import` i Java. `using var x = ...` och `using (...) { }` stänger och städar ett objekt (`IDisposable`) automatiskt när blocket är slut, som try-with-resources i Java. Används ofta runt databasanslutningar och transaktioner. |
+| Transaktioner (`transactional`) | Flera databasändringar som antingen lyckas alla eller ångras alla, till exempel att spara en lönespec och dess rader samtidigt. Öva med `BeginTransaction()`, `Commit()` och `Rollback()` i EF Core, gärna inuti `using`. Ta reda på exakt hur SD Worx gör: ett eget `[Transactional]`-attribut, `TransactionScope` eller något annat. Jämför med `@Transactional` i Spring. |
+| Dapper | En lättviktig "micro-ORM" där man skriver SQL själv och Dapper mappar resultatet till C#-objekt. SD Worx använder både EF Core och Dapper. Öva genom att skriva en query med Dapper (`QueryAsync<Employee>`) bredvid motsvarande EF Core-kod och jämföra dem, till exempel för att anropa en stored procedure. |
+| `lastValueFrom` | RxJS-funktion som gör om en Observable till ett Promise, så att man kan använda `await` i stället för `subscribe`. Öva genom att skriva en metod i `AnstalldService` med både `subscribe` och `await lastValueFrom(...)` och jämföra dem. |
 
 ### Att repetera
 Koncept som utvecklaren var osäker på i quizet 2026-12-01. Ta gärna upp dem igen i en kort fråga eller när de dyker upp i koden.
