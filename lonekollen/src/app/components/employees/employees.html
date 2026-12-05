@@ -1,7 +1,16 @@
 <div class="anstalldaContainer">
+  <div class="anstallda">
     @for (a of anstallda; track a.id) {
-        <p>{{ a.namn }}</p>
-        <p>{{ a.roll }}</p>
-        <p>{{ a.lon }}</p>
+      <p>{{ a.namn }}</p>
+      <p>{{ a.roll }}</p>
+      <p>{{ a.lon }}</p>
     }
+  </div>
+  <div>
+    <form (ngSubmit)="getEmployeesByRole(role)">
+      <label>Search employee by role</label>
+      <input type="text" name="role" placeholder="Role" [(ngModel)]="role" />
+      <button type="submit" [disabled]="!role.trim()">Search</button>
+    </form>
+  </div>
 </div>

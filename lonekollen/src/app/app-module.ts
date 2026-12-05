@@ -5,10 +5,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing-module';
 import { App } from './app';
 import { Employees } from './components/employees/employees';
+import { FormsModule } from '@angular/forms';
 
 @NgModule({
   declarations: [App, Employees],
-  imports: [BrowserModule, AppRoutingModule],
+  imports: [BrowserModule, AppRoutingModule, FormsModule],
   providers: [provideBrowserGlobalErrorListeners(), provideHttpClient(), provideZoneChangeDetection(),],
   bootstrap: [App],
 })

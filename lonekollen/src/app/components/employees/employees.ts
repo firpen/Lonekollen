@@ -13,6 +13,7 @@ export class Employees implements OnInit {
   constructor(private anstalldService: AnstalldService) { }
 
   anstallda: Anstalld[] = [];
+  role: string = ''
 
   ngOnInit() {
     this.getAllEmployees();
@@ -26,6 +27,18 @@ export class Employees implements OnInit {
       },
       error: (err) => {
         console.error('Kunde inte hämta anställda', err)
+      }
+    })
+  }
+
+  getEmployeesByRole(role: string) {
+    this.anstalldService.getEmployeesByRole(role).subscribe({
+      next: (anstallda) => {
+        this.anstallda = anstallda;
+        console.log(anstallda);
+      },
+      error: (err) => {
+        console.log('Kunde inte hämta anställda via roll', err);
       }
     })
   }
