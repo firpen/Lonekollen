@@ -35,6 +35,7 @@ Koncept som utvecklaren var osäker på i quizet 2026-12-01. Ta gärna upp dem i
 - **`?` i C# (nullable reference types):** `Employee?` säger till kompilatorn att värdet kan vara `null`, och kompilatorn varnar om det används utan null-kontroll. Det skyddar inte mot krascher. Det är null-kontrollen (`if (x == null)`) som gör det.
 - **Pipelinen i `Program.cs`:** Före `builder.Build()` registreras tjänster i DI-containern. Efter `Build()` byggs pipelinen av middleware (`app.Use...`, `app.Map...`) som varje request går igenom uppifrån och ned. Ordningen spelar roll.
 - **`[Route("api/[controller]")]`:** Kunde URL:en men inte varför. `[controller]` ersätts med klassnamnet utan ändelsen `Controller`.
+- **Bindningssyntax i Angular-templates** (osäker 2026-12-06): `namn="..."` betyder att värdet är text, `[namn]="..."` att värdet är kod (property binding), `(namn)="..."` att koden körs när något händer (event binding), och `{{ ... }}` visar ett värde. Var förvirrad av de två sorterna av hakparenteser i `[routerLink]="['/anstalld', a.id]"`: de yttre är Angular-bindning, de inre är en vanlig TypeScript-array. Relativ länk (`'anstalld'`) jämfört med absolut (`'/anstalld'`).
 
 Lönedomänen som appen kan växa mot: bruttolön, preliminärskatt, nettolön, arbetsgivaravgift, semester, frånvaro och lönespecifikation per månad. Håll beräkningarna förenklade och skriv tydligt i koden att de är förenklade.
 

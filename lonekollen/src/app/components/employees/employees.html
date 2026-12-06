@@ -1,9 +1,12 @@
 <div class="anstalldaContainer">
   <div class="anstallda">
     @for (a of anstallda; track a.id) {
-      <p>{{ a.namn }}</p>
-      <p>{{ a.roll }}</p>
-      <p>{{ a.lon }}</p>
+      <a [routerLink]="['/anstalld', a.id]">
+        <label>{{ a.namn }}</label>
+      </a>
+      <label>{{ a.roll }}</label>
+      <label>{{ a.lon }} kr</label>
+      <br />
     }
   </div>
   <div>

@@ -19,4 +19,9 @@ export class AnstalldService {
   getEmployeesByRole(role: string): Observable<Anstalld[]> {
     return this.http.get<Anstalld[]>(`${this.apiUrl}/role/${role}`);
   }
+
+  getEmployeeById(id: string): Observable<Anstalld> {
+    return this.http.get<Anstalld>(`${this.apiUrl}/${id}`)
+  }
+
 }
