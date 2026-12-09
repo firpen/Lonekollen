@@ -12,9 +12,10 @@ import { Employees } from './components/employees/employees';
 import { FormsModule } from '@angular/forms';
 import { Employee } from './components/employee/employee';
 import { Payslip } from './components/payslip/payslip';
+import { Breadcrumb } from './components/breadcrumb/breadcrumb';
 
 @NgModule({
-  declarations: [App, Employees, Employee, Payslip],
+  declarations: [App, Employees, Employee, Payslip, Breadcrumb],
   imports: [BrowserModule, AppRoutingModule, FormsModule],
   providers: [
     provideBrowserGlobalErrorListeners(),

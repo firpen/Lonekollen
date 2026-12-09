@@ -5,8 +5,8 @@ import { Employee } from './components/employee/employee';
 
 const routes: Routes = [
   { path: '', redirectTo: 'anstallda', pathMatch: 'full'},
-  { path: 'anstallda', component: Employees },
-  { path: 'anstalld/:id', component: Employee },
+  { path: 'anstallda', component: Employees, data: { breadcrumb: 'Anställda' }},
+  { path: 'anstalld/:id', component: Employee, data: { breadcrumb: 'Anställd' }},
 ];
 
 @NgModule({
