@@ -1,7 +1,5 @@
 <div>
     @if (employee) {
-        <p>{{ employee.namn }}</p>
-        <p>{{ employee.roll }}</p>
-        <p>{{ employee.lon }} kr</p>
+    <app-payslip [anstalld]="employee" />
     }
 </div>
