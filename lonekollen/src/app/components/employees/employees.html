@@ -1,18 +1,17 @@
 <div class="anstalldaContainer">
   <div class="anstallda">
     @for (a of anstallda; track a.id) {
-      <a [routerLink]="['/anstalld', a.id]">
+      <a [routerLink]="['/anstallda', a.id]">
         <label>{{ a.namn }}</label>
       </a>
-      <label>{{ a.roll }}</label>
-      <label>{{ a.lon }} kr</label>
+      <label class="ms-2">{{ a.roll }}</label>
       <br />
     }
   </div>
   <div>
     <form (ngSubmit)="getEmployeesByRole(role)">
       <label>Search employee by role</label>
-      <input type="text" name="role" placeholder="Role" [(ngModel)]="role" />
+      <input class="mx-2" type="text" name="role" placeholder="Role" [(ngModel)]="role" />
       <button type="submit" [disabled]="!role.trim()">Search</button>
     </form>
   </div>

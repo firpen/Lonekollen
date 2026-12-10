@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Anstalld } from '../../models/anstalld';
 import { AnstalldService } from '../../anstalld-service';
 import { ActivatedRoute } from '@angular/router';
+import { BreadcrumbService } from '../../breadcrumb-service';
 
 @Component({
   selector: 'app-employee',
@@ -10,27 +11,30 @@ import { ActivatedRoute } from '@angular/router';
   styleUrl: './employee.scss',
 })
 export class Employee {
-
-  constructor(private anstalldService: AnstalldService, private route: ActivatedRoute) {}
+  constructor(
+    private anstalldService: AnstalldService,
+    private route: ActivatedRoute,
+    private breadcrumbService: BreadcrumbService,
+  ) {}
 
   employee: Anstalld | null = null;
 
   ngOnInit() {
-
     const id = this.route.snapshot.paramMap.get('id');
 
     if (id === null) {
       console.log('Inget id i URL:en');
-      return
+      return;
     }
-    
+
     this.anstalldService.getEmployeeById(id).subscribe({
       next: (anstalld) => {
         this.employee = anstalld;
+        this.breadcrumbService.valtNamn.next(anstalld.namn);
       },
       error: (err) => {
         console.log(err);
-      }
-    })
+      },
+    });
   }
 }

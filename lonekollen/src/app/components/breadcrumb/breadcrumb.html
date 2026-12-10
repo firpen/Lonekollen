@@ -1,1 +1,13 @@
-<p>{{ etikett }}</p>
+<nav>
+  <ol class="breadcrumb">
+    @for (e of etiketter; track e.text) {
+      @if (e.lank) {
+        <li class="breadcrumb-item">
+          <a [routerLink]="e.lank">{{ e.text }}</a>
+        </li>
+      } @else {
+        <li class="breadcrumb-item active">{{ e.text }}</li>
+      }
+    }
+  </ol>
+</nav>
