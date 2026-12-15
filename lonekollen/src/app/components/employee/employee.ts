@@ -21,11 +21,12 @@ export class Employee {
 
   approve: boolean = false;
 
+  private timer?: ReturnType<typeof setTimeout>;
+
   onApprove() {
     this.approve = true;
-    setTimeout(() => {
-      this.approve = false;
-    }, 3000)
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => { this.approve = false; }, 3000)
   }
 
   ngOnInit() {

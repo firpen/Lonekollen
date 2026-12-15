@@ -31,6 +31,11 @@ Följande används mycket i SD Worx löneapp och ska tränas i det här projekte
 | `lastValueFrom` | RxJS-funktion som gör om en Observable till ett Promise, så att man kan använda `await` i stället för `subscribe`. Öva genom att skriva en metod i `AnstalldService` med både `subscribe` och `await lastValueFrom(...)` och jämföra dem. |
 | Wizard | Ett formulär i flera steg med "Nästa" och "Tillbaka", till exempel "Lägg till anställd": steg 1 personuppgifter, steg 2 roll och lön, steg 3 granska och spara. Tränar formulär och validering, delad data mellan stegen via en service med `BehaviorSubject`, `@Input`/`@Output` mellan steg-komponenter och föräldern, och till sist ett `POST`-anrop till backend (gärna i en transaktion). Stegen kan också vara child routes, så att breadcrumben visar var man är. |
 
+### Status (2026-12-15)
+- **Har övats:** `@Input`, `@Output`, `BehaviorSubject`, `ngOnChanges`, breadcrumbs, `setTimeout`, stored procedure med `FromSql`
+- **Påbörjat:** Bootstrap, LINQ (`Sum` och `GroupBy` är inte använda än)
+- **Kvar:** `using`, transaktioner, Dapper, `lastValueFrom`, wizard
+
 ### Att repetera
 Koncept som utvecklaren var osäker på i quizet 2026-12-01. Ta gärna upp dem igen i en kort fråga eller när de dyker upp i koden.
 - **`?` i C# (nullable reference types):** `Employee?` säger till kompilatorn att värdet kan vara `null`, och kompilatorn varnar om det används utan null-kontroll. Det skyddar inte mot krascher. Det är null-kontrollen (`if (x == null)`) som gör det.
@@ -60,27 +65,30 @@ Frontend (kör i `lonekollen/`):
 ## Arkitektur
 
 ### Backend
-- `Program.cs`: registrerar tjänsterna (DI), OpenAPI (bara i Development) och controllers
-- `Controllers/EmployeeController.cs`: `GET /api/employee` och `GET /api/employee/{id}`
-- `Service/EmployeeService.cs`: hämtar anställda från databasen via `LonekollenDbContext` och är registrerad som scoped
+- `Program.cs`: registrerar tjänsterna (DI), OpenAPI (bara i Development), CORS för `http://localhost:4200` och controllers
+- `Controllers/EmployeeController.cs`: `GET /api/employee`, `GET /api/employee/{id}` och `GET /api/employee/role/{role}`
+- `Service/EmployeeService.cs`: hämtar anställda från databasen via `LonekollenDbContext` och är registrerad som scoped. `GetByRoll` anropar en stored procedure med `FromSql`
 - `Data/LonekollenDbContext.cs`: EF Core-kontext med `Employees`. Tre anställda seedas med `HasData` i `OnModelCreating`. Connection-strängen `LonekollenDb` ligger i user secrets, inte i appsettings
-- `Migrations/`: `InitialCreate` och `SeedEmployees`. Kör `dotnet ef database update` för att skapa databasen
+- `Migrations/`: `InitialCreate`, `SeedEmployees` och `SpHamtaAnstalldaMedRoll` (skapar proceduren `sp_HamtaAnstalldaMedRoll`). Kör `dotnet ef database update` för att skapa databasen
 - `Models/Employee.cs`: innehåller `Id`, `Namn`, `Roll` och `Lon` (decimal)
-- `WeatherForecast.cs` blev kvar från mallen och kan tas bort
 
 ### Frontend
 - Appen använder **NgModules** (`app-module.ts`, `standalone: false`), inte standalone-komponenter. Nya komponenter ska deklareras i `AppModule`.
-- Routing finns i `app-routing-module.ts`: `/anstallda` visar `Employees`
-- Komponenter ligger i `src/app/components/`, till exempel `components/employees/` (listan över anställda)
+- Routing finns i `app-routing-module.ts`: `/anstallda` visar `Employees` och `/anstallda/:id` visar `Employee`. Texten till brödsmulorna ligger i routernas `data`
+- Komponenter ligger i `src/app/components/`:
+  - `Employees`: listan över anställda och sökning på roll
+  - `Employee`: sidan för en anställd. Hämtar den anställda och visar `Payslip`
+  - `Payslip`: tar emot `anstalld` via `@Input`, räknar skatt och nettolön i `ngOnChanges` och skickar `approve` via `@Output`
+  - `Breadcrumb`: bygger brödsmulorna från routernas `data`
+- `breadcrumb-service.ts`: `valtNamn` (`BehaviorSubject`) skickar den anställdas namn från `Employee` till `Breadcrumb`
 - Appen byggs om från grunden. De tidigare testkomponenterna för `@Input`/`@Output` (`AnstalldKort`, `Detaljpanel`, `AnstalldaSida`, `LonespecSida`) är borttagna men finns i git-historiken.
-- `anstalld-service.ts`: `getEmployees()` hämtar `GET /api/employee` med `HttpClient` och returnerar en Observable
+- `anstalld-service.ts`: `getEmployees()`, `getEmployeeById(id)` och `getEmployeesByRole(role)` anropar API:t med `HttpClient` och returnerar en Observable
 - Modellen `Anstalld` (`models/anstalld.ts`) motsvarar backendens `Employee`, med fält i camelCase
 
 ## Konventioner
 - Domännamnen är på **svenska**, till exempel `Anstalld`, `hamtaMedId`, `Namn` och `Lon`. Fortsätt med det i ny kod, även om vissa klassnamn i backend är på engelska (`Employee`, `EmployeeService`).
 - Frontend formateras med Prettier enligt `.prettierrc`
-- C# använder nullable reference types, file-scoped namespaces och primary constructors
+- C# använder nullable reference types och file-scoped namespaces. `EmployeeController` använder primary constructor, medan `EmployeeService` och `LonekollenDbContext` har vanliga konstruktorer
 
 ## Möjliga nästa steg
-- Slå på CORS i backend så att `Employees` kan hämta från API:t, och visa listan i HTML:en
 - Göra databasanropen asynkrona (`ToListAsync`, `async`/`await`)
