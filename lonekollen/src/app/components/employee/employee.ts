@@ -19,6 +19,15 @@ export class Employee {
 
   employee: Anstalld | null = null;
 
+  approve: boolean = false;
+
+  onApprove() {
+    this.approve = true;
+    setTimeout(() => {
+      this.approve = false;
+    }, 3000)
+  }
+
   ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id');
 

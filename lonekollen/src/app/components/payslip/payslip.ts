@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { Anstalld } from '../../models/anstalld';
 
 @Component({
@@ -10,6 +10,11 @@ import { Anstalld } from '../../models/anstalld';
 export class Payslip implements OnChanges {
 
   @Input() anstalld: Anstalld | null = null;
+  @Output() approve = new EventEmitter<void>();
+
+  godkann() {
+    this.approve.emit();
+  }
 
   ngOnChanges() {
     if (this.anstalld === null) {
