@@ -16,7 +16,7 @@ public class LonekollenDbContext : DbContext
     public DbSet<Employee> Employees => Set<Employee>();
 
     /* Vi overridar en metod från DbContext som används för att ställa in databasen, och använder vi den
-    för att lägga vi in startdata. */
+    för att lägga in startdata. */
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Employee>().HasData(

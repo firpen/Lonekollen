@@ -8,15 +8,15 @@ namespace LonekollenApi;
 public class EmployeeController(EmployeeService employeeService) : ControllerBase
 {
     [HttpGet]
-    public ActionResult<List<Employee>> GetEmployees()
+    public async Task<ActionResult<List<Employee>>> GetEmployees()
     {
-        return employeeService.GetAll();
+        return await employeeService.GetAll();
     }
 
     [HttpGet("{id:int}")]
-    public ActionResult<Employee> GetEmployee(int id)
+    public async Task<ActionResult<Employee>> GetEmployee(int id)
     {
-        Employee? employee = employeeService.GetEmployeeById(id);
+        Employee? employee = await employeeService.GetEmployeeById(id);
         if (employee == null)
         {
             return NotFound();
@@ -25,9 +25,9 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
     }
 
     [HttpGet("role/{role}")]
-    public ActionResult<List<Employee>> GetEmployeesByRole(string role)
+    public async Task<ActionResult<List<Employee>>> GetEmployeesByRole(string role)
     {
-        return employeeService.GetByRoll(role);
+        return await employeeService.GetByRoll(role);
     }
 
 
