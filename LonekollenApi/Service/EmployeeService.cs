@@ -24,6 +24,7 @@ public class EmployeeService
 
     public async Task<List<Employee>> GetAllMedDapper()
     {
+        // Öppnar en egen anslutning, eftersom Dapper inte går via DbContext. using stänger den automatiskt när metoden är slut.
         using var connection = new SqlConnection(_connectionString);
         var anstallda = await connection.QueryAsync<Employee>("SELECT Id, Namn, Roll, Lon FROM EMPLOYEES");
         return anstallda.ToList();
@@ -34,6 +35,13 @@ public class EmployeeService
         return await _db.Employees
             .FromSql($"EXEC sp_HamtaAnstalldaMedRoll @Roll = {roll}")
             .ToListAsync();
+    }
+
+    public async Task<List<Employee>> GetByRollMedDapper(string roll)
+    {
+        using var connection = new SqlConnection(_connectionString);
+        var anstallda = await connection.QueryAsync<Employee>("SELECT Id, Namn, Roll, Lon FROM EMPLOYEES WHERE ROLL = @Roll", new { Roll = roll });
+        return anstallda.ToList();
     }
 
 }

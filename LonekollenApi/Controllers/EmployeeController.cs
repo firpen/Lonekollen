@@ -30,5 +30,16 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
         return await employeeService.GetByRoll(role);
     }
 
+    [HttpGet("dapper")]
+    public async Task<ActionResult<List<Employee>>> GetEmployeesMedDapper()
+    {
+        return await employeeService.GetAllMedDapper();
+    }
+
+    [HttpGet("dapper/role/{role}")]
+    public async Task<ActionResult<List<Employee>>>GetEmployeesByRoleMedDapper(string role)
+    {
+        return await employeeService.GetByRollMedDapper(role);
+    }
 
 }
