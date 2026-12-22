@@ -31,10 +31,19 @@ Följande används mycket i SD Worx löneapp och ska tränas i det här projekte
 | `lastValueFrom` | RxJS-funktion som gör om en Observable till ett Promise, så att man kan använda `await` i stället för `subscribe`. Öva genom att skriva en metod i `AnstalldService` med både `subscribe` och `await lastValueFrom(...)` och jämföra dem. |
 | Wizard | Ett formulär i flera steg med "Nästa" och "Tillbaka", till exempel "Lägg till anställd": steg 1 personuppgifter, steg 2 roll och lön, steg 3 granska och spara. Tränar formulär och validering, delad data mellan stegen via en service med `BehaviorSubject`, `@Input`/`@Output` mellan steg-komponenter och föräldern, och till sist ett `POST`-anrop till backend (gärna i en transaktion). Stegen kan också vara child routes, så att breadcrumben visar var man är. |
 
-### Status (2026-12-15)
-- **Har övats:** `@Input`, `@Output`, `BehaviorSubject`, `ngOnChanges`, breadcrumbs, `setTimeout`, stored procedure med `FromSql`
-- **Påbörjat:** Bootstrap, LINQ (`Sum` och `GroupBy` är inte använda än)
-- **Kvar:** `using`, transaktioner, Dapper, `lastValueFrom`, wizard
+### Status (2026-12-22)
+- **Har övats:** `@Input`, `@Output`, `BehaviorSubject`, `ngOnChanges`, breadcrumbs, `setTimeout`, stored procedure med `FromSql`, `async`/`await`, Dapper (`QueryAsync` med och utan parameter), `using var`, LINQ med `GroupBy`, `Count` och `Sum` (lönekostnad per roll, både LINQ och Dapper)
+- **Påbörjat:** Bootstrap
+- **Kvar:** transaktioner, `lastValueFrom`, wizard
+
+### "Bygg från början"-pass
+Utvecklaren vill ibland öva genom att bygga något helt själv, för att ta fram kunskapen ur minnet i stället för att läsa om gammal kod. Så går ett pass till:
+1. AI:n ger en uppgift som beskriver **vad** som ska byggas, inte hur. Uppgiften ska mest bestå av koncept som redan har övats, plus högst en ny sak.
+2. Utvecklaren bygger utan att först titta i gammal kod.
+3. Om utvecklaren kör fast får hen först en liten ledtråd och mer hjälp bara om det behövs. Att titta i egen gammal kod är okej, men notera vad det gällde, eftersom det är det som behöver repeteras.
+4. När uppgiften är klar går AI:n och utvecklaren igenom koden tillsammans.
+
+Planerat första pass: en sida `/lonekostnad` i Angular som visar `GET /api/employee/salarycostbyrole`. Den ska ha en egen route med egen brödsmula (en parallell gren i route-trädet), en metod i en service, en komponent med en Bootstrap-tabell (Roll, Antal, Total lön) och formaterade belopp.
 
 ### Att repetera
 Koncept som utvecklaren var osäker på i quizet 2026-12-01. Ta gärna upp dem igen i en kort fråga eller när de dyker upp i koden.

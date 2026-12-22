@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using System.Runtime.Versioning;
 
 namespace LonekollenApi;
 
@@ -40,6 +39,18 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
     public async Task<ActionResult<List<Employee>>>GetEmployeesByRoleMedDapper(string role)
     {
         return await employeeService.GetByRollMedDapper(role);
+    }
+
+    [HttpGet("salarycostbyrole")]
+    public async Task<ActionResult<List<LonekostnadPerRoll>>>GetSalaryCostByRole()
+    {
+        return await employeeService.GetSalaryCostByRole();
+    }
+
+    [HttpGet("dapper/salarycostbyrole")]
+    public async Task<ActionResult<List<LonekostnadPerRoll>>>GetSalaryCostByRoleMedDapper()
+    {
+        return await employeeService.GetSalaryCostByRoleMedDapper();
     }
 
 }
