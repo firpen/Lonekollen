@@ -2,17 +2,13 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { Employees } from './components/employees/employees';
 import { Employee } from './components/employee/employee';
+import { Lonekostnad } from './components/lonekostnad/lonekostnad';
 
 const routes: Routes = [
   { path: '', redirectTo: 'anstallda', pathMatch: 'full' },
-  {
-    path: 'anstallda',
-    data: { breadcrumb: 'Anställda' },
-    children: [
-      { path: '', component: Employees },
-      { path: ':id', component: Employee, data: { breadcrumb: 'Anställd' } },
-    ],
-  }
+  { path: 'lonekostnad', component: Lonekostnad, data: { brodsmula: 'Lönekostnad' } },
+  { path: 'anstallda', component: Employees, data: { brodsmula: 'Anställda' } },
+  { path: 'anstallda/:id', component: Employee },
 ];
 
 @NgModule({

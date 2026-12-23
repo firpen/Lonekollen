@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { BreadcrumbService } from './breadcrumb-service';
+import { LonekostnadService } from './lonekostnad-service';
 
-describe('BreadcrumbService', () => {
-  let service: BreadcrumbService;
+describe('LonekostnadService', () => {
+  let service: LonekostnadService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(BreadcrumbService);
+    service = TestBed.inject(LonekostnadService);
   });
 
   it('should be created', () => {

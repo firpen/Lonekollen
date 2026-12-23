@@ -15,18 +15,19 @@ import { Employees } from './components/employees/employees';
 import { FormsModule } from '@angular/forms';
 import { Employee } from './components/employee/employee';
 import { Payslip } from './components/payslip/payslip';
+import { Lonekostnad } from './components/lonekostnad/lonekostnad';
 import { Breadcrumb } from './components/breadcrumb/breadcrumb';
 
 registerLocaleData(localeSv);
 
 @NgModule({
-  declarations: [App, Employees, Employee, Payslip, Breadcrumb],
+  declarations: [App, Employees, Employee, Payslip, Lonekostnad, Breadcrumb],
   imports: [BrowserModule, AppRoutingModule, FormsModule],
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
     provideZoneChangeDetection(),
-    { provide: LOCALE_ID, useValue: 'sv-SE' }
+    { provide: LOCALE_ID, useValue: 'sv-SE' },
   ],
   bootstrap: [App],
 })

@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { Anstalld } from '../../models/anstalld';
 import { AnstalldService } from '../../anstalld-service';
 import { ActivatedRoute } from '@angular/router';
-import { BreadcrumbService } from '../../breadcrumb-service';
 
 @Component({
   selector: 'app-employee',
@@ -14,7 +13,6 @@ export class Employee {
   constructor(
     private anstalldService: AnstalldService,
     private route: ActivatedRoute,
-    private breadcrumbService: BreadcrumbService,
   ) {}
 
   employee: Anstalld | null = null;
@@ -40,7 +38,6 @@ export class Employee {
     this.anstalldService.getEmployeeById(id).subscribe({
       next: (anstalld) => {
         this.employee = anstalld;
-        this.breadcrumbService.valtNamn.next(anstalld.namn);
       },
       error: (err) => {
         console.log(err);

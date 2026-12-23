@@ -31,9 +31,9 @@ Följande används mycket i SD Worx löneapp och ska tränas i det här projekte
 | `lastValueFrom` | RxJS-funktion som gör om en Observable till ett Promise, så att man kan använda `await` i stället för `subscribe`. Öva genom att skriva en metod i `AnstalldService` med både `subscribe` och `await lastValueFrom(...)` och jämföra dem. |
 | Wizard | Ett formulär i flera steg med "Nästa" och "Tillbaka", till exempel "Lägg till anställd": steg 1 personuppgifter, steg 2 roll och lön, steg 3 granska och spara. Tränar formulär och validering, delad data mellan stegen via en service med `BehaviorSubject`, `@Input`/`@Output` mellan steg-komponenter och föräldern, och till sist ett `POST`-anrop till backend (gärna i en transaktion). Stegen kan också vara child routes, så att breadcrumben visar var man är. |
 
-### Status (2026-12-22)
-- **Har övats:** `@Input`, `@Output`, `BehaviorSubject`, `ngOnChanges`, breadcrumbs, `setTimeout`, stored procedure med `FromSql`, `async`/`await`, Dapper (`QueryAsync` med och utan parameter), `using var`, LINQ med `GroupBy`, `Count` och `Sum` (lönekostnad per roll, både LINQ och Dapper)
-- **Påbörjat:** Bootstrap
+### Status (2026-12-23)
+- **Har övats:** `@Input`, `@Output`, `BehaviorSubject`, `ngOnChanges`, breadcrumbs, `setTimeout`, stored procedure med `FromSql`, `async`/`await`, Dapper (`QueryAsync` med och utan parameter), `using var`
+- **Påbörjat:** Bootstrap, LINQ med `GroupBy`, `Count` och `Sum` och samma fråga i Dapper med SQL `GROUP BY` (lönekostnad per roll). Koden gjordes med mycket AI-hjälp. Utvecklaren förstår `GroupBy`, `Sum` och `Count` men behöver skriva en sådan fråga själv för att det ska fastna.
 - **Kvar:** transaktioner, `lastValueFrom`, wizard
 
 ### "Bygg från början"-pass
@@ -43,7 +43,14 @@ Utvecklaren vill ibland öva genom att bygga något helt själv, för att ta fra
 3. Om utvecklaren kör fast får hen först en liten ledtråd och mer hjälp bara om det behövs. Att titta i egen gammal kod är okej, men notera vad det gällde, eftersom det är det som behöver repeteras.
 4. När uppgiften är klar går AI:n och utvecklaren igenom koden tillsammans.
 
-Planerat första pass: en sida `/lonekostnad` i Angular som visar `GET /api/employee/salarycostbyrole`. Den ska ha en egen route med egen brödsmula (en parallell gren i route-trädet), en metod i en service, en komponent med en Bootstrap-tabell (Roll, Antal, Total lön) och formaterade belopp.
+Första passet (`/lonekostnad`) gjordes 2026-12-23. Se "Att repetera" nedan.
+
+### Återkommande övning: brödsmulor
+Utvecklaren vill bygga brödsmulorna från början flera gånger (ungefär 10) tills det sitter. Den första versionen byggdes med mycket AI-hjälp och förstods inte. 2026-12-23 byggdes den om steg för steg tillsammans med AI:n, och utvecklaren tyckte att det var mycket svårt.
+- **Föreslå ett nytt varv** när det har gått några dagar sedan förra varvet. Sprid ut varven i stället för att göra flera samma dag.
+- **Variera lite** mellan varven, till exempel en tredje nivå (Anställda / Anna Svensson / Lönespec), namnet via `BehaviorSubject` i stället för "Anställd", eller en ny gren som `/lonekostnad`.
+- **Stegen som karta** (ge dem en i taget och bara som stöd, inte som facit): 1) skapa komponenten och lägg den i `app.html` utanför `<router-outlet>`, 2) fast HTML med Bootstraps `breadcrumb`, `breadcrumb-item` och `active`, 3) en array av `Brodsmula` (`text`, `lank`) och `@for` med `@if`/`@else` för länk eller inte, 4) `Router` i konstruktorn och `router.events` filtrerat på `NavigationEnd`, 5) `data` på routerna och läsning med `ActivatedRoute`, `firstChild` och `snapshot.data`, 6) `children` i routerna så att brödsmulan kan gå nedåt i trädet, 7) namnet på den anställda via en service.
+- **Varv som gjorts:** 2026-12-23, steg 1–5 klara och steg 6 påbörjat. Utvecklaren plattade först till routerna och såg att `anstallda/:id` då inte vet att den hör till Anställda. Det är skälet till `children`.
 
 ### Att repetera
 Koncept som utvecklaren var osäker på i quizet 2026-12-01. Ta gärna upp dem igen i en kort fråga eller när de dyker upp i koden.
@@ -51,6 +58,12 @@ Koncept som utvecklaren var osäker på i quizet 2026-12-01. Ta gärna upp dem i
 - **Pipelinen i `Program.cs`:** Före `builder.Build()` registreras tjänster i DI-containern. Efter `Build()` byggs pipelinen av middleware (`app.Use...`, `app.Map...`) som varje request går igenom uppifrån och ned. Ordningen spelar roll.
 - **`[Route("api/[controller]")]`:** Kunde URL:en men inte varför. `[controller]` ersätts med klassnamnet utan ändelsen `Controller`.
 - **Bindningssyntax i Angular-templates** (osäker 2026-12-06): `namn="..."` betyder att värdet är text, `[namn]="..."` att värdet är kod (property binding), `(namn)="..."` att koden körs när något händer (event binding), och `{{ ... }}` visar ett värde. Var förvirrad av de två sorterna av hakparenteser i `[routerLink]="['/anstalld', a.id]"`: de yttre är Angular-bindning, de inre är en vanlig TypeScript-array. Relativ länk (`'anstalld'`) jämfört med absolut (`'/anstalld'`).
+
+Från första "Bygg från början"-passet (`/lonekostnad`, 2026-12-23). Utvecklaren tyckte att passet var svårt och behövde mycket hjälp med de här fyra sakerna:
+- **`[]` i TypeScript-typer:** `Observable<LonekostnadPerRoll>` är ett objekt och `Observable<LonekostnadPerRoll[]>` är en lista. Glömde `[]` i servicen och förstod inte felet `Type 'X' is missing the following properties from type 'X[]': length, pop, push...`. Ett sådant fel betyder att typen är ett objekt där det borde vara en array. Använde också `push` på hela svaret i stället för att tilldela det med `=`, men kom själv fram till att `=` var rätt.
+- **camelCase i JSON:** C#-properties som `Roll` och `TotalLon` blir `roll` och `totalLon` i JSON-svaret. Skrev interfacet med stora bokstäver, och då blev värdena tomma utan något fel. Öppna API-adressen i webbläsaren och jämför fältnamnen.
+- **HTML-tabeller:** strukturen är `table`, sedan `thead`/`tbody`, sedan `tr` och sist `th`/`td`. Satte först värdena i var sin `tr` i stället för `td` i samma `tr`, och vände på `thead` och `tr`. En `tr` per varv i `@for`.
+- **Routens plats i route-trädet:** lade `lonekostnad` som barn till `anstallda` (efter `:id`, som då fångar adressen) i stället för som en egen gren bredvid. Den första route som matchar vinner.
 
 Lönedomänen som appen kan växa mot: bruttolön, preliminärskatt, nettolön, arbetsgivaravgift, semester, frånvaro och lönespecifikation per månad. Håll beräkningarna förenklade och skriv tydligt i koden att de är förenklade.
 

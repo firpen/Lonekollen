@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
+import { Brodsmula } from '../../models/brodsmula';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { BreadcrumbService } from '../../breadcrumb-service';
 
 @Component({
   selector: 'app-breadcrumb',
@@ -9,41 +9,21 @@ import { BreadcrumbService } from '../../breadcrumb-service';
   styleUrl: './breadcrumb.scss',
 })
 export class Breadcrumb {
-  etiketter: { text: string; lank: string }[] = [];
-
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    private breadcrumbtService: BreadcrumbService,
   ) {}
+
+  smulor: Brodsmula[] = [];
 
   ngOnInit() {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.etiketter = [];
-
-        const niva1 = this.route.firstChild;
-        const niva2 = niva1?.firstChild;
-
-        const etikett1 = niva1?.snapshot.data['breadcrumb'];
-        const etikett2 = niva2?.snapshot.data['breadcrumb'];
-
-        this.etiketter.push({
-          text: etikett1,
-          lank: '/' + niva1?.routeConfig?.path,
-        });
-
-        if (etikett2 !== etikett1) {
-          this.etiketter.push({
-            text: etikett2,
-            lank: '',
-          });
-        }
-      }
-    });
-    this.breadcrumbtService.valtNamn.subscribe((namn) => {
-      if (this.etiketter.length === 2) {
-        this.etiketter[1].text = namn;
+        const delar = event.url.split('/');
+        const text = this.route.firstChild?.snapshot.data['brodsmula'];
+        console.log(this.route.firstChild?.snapshot.data);
+        this.smulor = [];
+        this.smulor.push({ text: text, lank: `/${delar[1]}` });
       }
     });
   }

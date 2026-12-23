@@ -1,0 +1,27 @@
+<p>lonekostnad works!</p>
+<button (click)="this.getLonekostnadPerRoll()">Visa Lönekostnad Per Roll</button>
+@if (clicked) {
+  <br />
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Antal</th>
+        <th>Roll</th>
+        <th>Total lön</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (role of roles; track $index) {
+        <tr>
+          <td>
+            {{ role.antal }}
+          </td>
+          <td>
+            {{ role.roll }}
+          </td>
+          <td>{{ role.totalLon | number }} kr</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

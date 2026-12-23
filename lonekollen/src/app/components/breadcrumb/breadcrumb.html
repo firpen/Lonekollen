@@ -1,12 +1,12 @@
 <nav>
   <ol class="breadcrumb">
-    @for (e of etiketter; track e.text) {
-      @if (e.lank) {
+    @for (smula of smulor; track smula.text) {
+      @if (smula.lank) {
         <li class="breadcrumb-item">
-          <a [routerLink]="e.lank">{{ e.text }}</a>
+          <a [routerLink]="smula.lank">{{ smula.text }}</a>
         </li>
       } @else {
-        <li class="breadcrumb-item active">{{ e.text }}</li>
+        <li class="breadcrumb-item active">{{ smula.text }}</li>
       }
     }
   </ol>
