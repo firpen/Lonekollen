@@ -44,4 +44,24 @@ public class EmployeeService
         return anstallda.ToList();
     }
 
+    public async Task<List<LonekostnadPerRoll>> GetSalaryCostByRole()
+    {
+        return await _db.Employees
+        .GroupBy(e => e.Roll)
+        .Select(grupp => new LonekostnadPerRoll
+        {
+            Roll = grupp.Key,
+            Antal = grupp.Count(),
+            TotalLon = grupp.Sum(e => e.Lon)
+        })
+        .ToListAsync();
+    }
+
+    public async Task<List<LonekostnadPerRoll>> GetSalaryCostByRoleMedDapper()
+    {
+        using var connection = new SqlConnection(_connectionString);
+        var resultat = await connection.QueryAsync<LonekostnadPerRoll>("SELECT Roll, COUNT(*) AS Antal, SUM(Lon) AS TotalLon FROM Employees GROUP BY Roll");
+        return resultat.ToList();
+    }
+
 }
