@@ -7,8 +7,14 @@ import { Lonekostnad } from './components/lonekostnad/lonekostnad';
 const routes: Routes = [
   { path: '', redirectTo: 'anstallda', pathMatch: 'full' },
   { path: 'lonekostnad', component: Lonekostnad, data: { brodsmula: 'Lönekostnad' } },
-  { path: 'anstallda', component: Employees, data: { brodsmula: 'Anställda' } },
-  { path: 'anstallda/:id', component: Employee },
+  {
+    path: 'anstallda',
+    data: { brodsmula: 'Anställda' },
+    children: [
+      { path: '', component: Employees },
+      { path: ':id', component: Employee, data: { brodsmula: 'Anställd' } },
+    ],
+  },
 ];
 
 @NgModule({

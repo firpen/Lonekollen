@@ -50,7 +50,8 @@ Utvecklaren vill bygga brödsmulorna från början flera gånger (ungefär 10) t
 - **Föreslå ett nytt varv** när det har gått några dagar sedan förra varvet. Sprid ut varven i stället för att göra flera samma dag.
 - **Variera lite** mellan varven, till exempel en tredje nivå (Anställda / Anna Svensson / Lönespec), namnet via `BehaviorSubject` i stället för "Anställd", eller en ny gren som `/lonekostnad`.
 - **Stegen som karta** (ge dem en i taget och bara som stöd, inte som facit): 1) skapa komponenten och lägg den i `app.html` utanför `<router-outlet>`, 2) fast HTML med Bootstraps `breadcrumb`, `breadcrumb-item` och `active`, 3) en array av `Brodsmula` (`text`, `lank`) och `@for` med `@if`/`@else` för länk eller inte, 4) `Router` i konstruktorn och `router.events` filtrerat på `NavigationEnd`, 5) `data` på routerna och läsning med `ActivatedRoute`, `firstChild` och `snapshot.data`, 6) `children` i routerna så att brödsmulan kan gå nedåt i trädet, 7) namnet på den anställda via en service.
-- **Varv som gjorts:** 2026-12-23, steg 1–5 klara och steg 6 påbörjat. Utvecklaren plattade först till routerna och såg att `anstallda/:id` då inte vet att den hör till Anställda. Det är skälet till `children`.
+- **Varv som gjorts:**
+  - **Varv 1 (2026-12-23 till 2026-12-24):** alla 7 steg klara, steg för steg med mycket AI-hjälp. Utvecklaren plattade först till routerna och såg att `anstallda/:id` då inte vet att den hör till Anställda. Det är skälet till `children`. Körde fast på: att en brödsmula är en vanlig komponent, att `:id` i en länk bara är text, att `''` som `lank` betyder "ingen länk" (falsy), att barn ärver förälderns `data` (därför villkoret `text2 && text2 !== text`), och att namnet ska skrivas till `this.smulor[1].text` och inte till routens `data`. Nästa varv: vänta några dagar.
 
 ### Att repetera
 Koncept som utvecklaren var osäker på i quizet 2026-12-01. Ta gärna upp dem igen i en kort fråga eller när de dyker upp i koden.
@@ -88,21 +89,26 @@ Frontend (kör i `lonekollen/`):
 
 ### Backend
 - `Program.cs`: registrerar tjänsterna (DI), OpenAPI (bara i Development), CORS för `http://localhost:4200` och controllers
-- `Controllers/EmployeeController.cs`: `GET /api/employee`, `GET /api/employee/{id}` och `GET /api/employee/role/{role}`
-- `Service/EmployeeService.cs`: hämtar anställda från databasen via `LonekollenDbContext` och är registrerad som scoped. `GetByRoll` anropar en stored procedure med `FromSql`
+- `Controllers/EmployeeController.cs` (alla `async`), under `/api/employee`: `GET /`, `GET /{id}`, `GET /role/{role}` och `GET /salarycostbyrole`. Samma fast med Dapper: `GET /dapper`, `GET /dapper/role/{role}` och `GET /dapper/salarycostbyrole`
+- `Service/EmployeeService.cs`: registrerad som scoped. Hämtar med EF Core via `LonekollenDbContext` (`ToListAsync`, `FirstOrDefaultAsync`) och med Dapper via en egen `SqlConnection` i `using var` (`QueryAsync`). `GetByRoll` anropar en stored procedure med `FromSql`. `GetSalaryCostByRole` grupperar med LINQ (`GroupBy`, `Count`, `Sum`), och Dapper-versionen gör samma sak med SQL `GROUP BY`
+- `Models/LonekostnadPerRoll.cs`: DTO med `Roll`, `Antal` och `TotalLon`
 - `Data/LonekollenDbContext.cs`: EF Core-kontext med `Employees`. Tre anställda seedas med `HasData` i `OnModelCreating`. Connection-strängen `LonekollenDb` ligger i user secrets, inte i appsettings
 - `Migrations/`: `InitialCreate`, `SeedEmployees` och `SpHamtaAnstalldaMedRoll` (skapar proceduren `sp_HamtaAnstalldaMedRoll`). Kör `dotnet ef database update` för att skapa databasen
 - `Models/Employee.cs`: innehåller `Id`, `Namn`, `Roll` och `Lon` (decimal)
 
 ### Frontend
 - Appen använder **NgModules** (`app-module.ts`, `standalone: false`), inte standalone-komponenter. Nya komponenter ska deklareras i `AppModule`.
-- Routing finns i `app-routing-module.ts`: `/anstallda` visar `Employees` och `/anstallda/:id` visar `Employee`. Texten till brödsmulorna ligger i routernas `data`
+- Routing finns i `app-routing-module.ts`: `/lonekostnad` visar `Lonekostnad`. `anstallda` är en route utan komponent med `children`: `''` visar `Employees` och `:id` visar `Employee`. Texten till brödsmulorna ligger i routernas `data` under nyckeln `brodsmula`
+- `app.html` är ramen: en meny med `routerLink` och `routerLinkActive`, sedan `<app-breadcrumb />` och `<router-outlet />`
 - Komponenter ligger i `src/app/components/`:
   - `Employees`: listan över anställda och sökning på roll
   - `Employee`: sidan för en anställd. Hämtar den anställda och visar `Payslip`
   - `Payslip`: tar emot `anstalld` via `@Input`, räknar skatt och nettolön i `ngOnChanges` och skickar `approve` via `@Output`
-  - `Breadcrumb`: bygger brödsmulorna från routernas `data`
-- `breadcrumb-service.ts`: `valtNamn` (`BehaviorSubject`) skickar den anställdas namn från `Employee` till `Breadcrumb`
+  - `Lonekostnad`: visar lönekostnad per roll i en Bootstrap-tabell när man klickar på en knapp
+  - `Breadcrumb`: lyssnar på `NavigationEnd` och bygger en array av `Brodsmula` från routernas `data` på två nivåer (`firstChild` och `firstChild.firstChild`)
+- `brodsmula-service.ts`: `valtNamn` (`BehaviorSubject`) skickar den anställdas namn från `Employee` till `Breadcrumb`
+- `lonekostnad-service.ts`: `getLonekostandPerRoll()` hämtar `GET /api/employee/salarycostbyrole`
+- Modeller i `models/`: `Anstalld`, `Brodsmula` (`text`, `lank`) och `lonekostnad` i `lonekostnadperroll.ts`
 - Appen byggs om från grunden. De tidigare testkomponenterna för `@Input`/`@Output` (`AnstalldKort`, `Detaljpanel`, `AnstalldaSida`, `LonespecSida`) är borttagna men finns i git-historiken.
 - `anstalld-service.ts`: `getEmployees()`, `getEmployeeById(id)` och `getEmployeesByRole(role)` anropar API:t med `HttpClient` och returnerar en Observable
 - Modellen `Anstalld` (`models/anstalld.ts`) motsvarar backendens `Employee`, med fält i camelCase
@@ -113,4 +119,6 @@ Frontend (kör i `lonekollen/`):
 - C# använder nullable reference types och file-scoped namespaces. `EmployeeController` använder primary constructor, medan `EmployeeService` och `LonekollenDbContext` har vanliga konstruktorer
 
 ## Möjliga nästa steg
-- Göra databasanropen asynkrona (`ToListAsync`, `async`/`await`)
+- Nästa varv av brödsmulorna (se "Återkommande övning: brödsmulor") när det har gått några dagar
+- Skriva en LINQ-fråga med `GroupBy` själv, utan AI-hjälp (se "Påbörjat" under Status)
+- Lärandemål som är kvar: transaktioner, `lastValueFrom` och wizard
