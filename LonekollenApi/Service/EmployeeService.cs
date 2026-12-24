@@ -64,4 +64,9 @@ public class EmployeeService
         return resultat.ToList();
     }
 
+    public async Task<Employee?> GetEmployeeWithHighestSalary()
+    {
+        return await _db.Employees.OrderByDescending(e => e.Lon).FirstOrDefaultAsync();
+    }
+
 }

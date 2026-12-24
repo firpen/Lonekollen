@@ -53,4 +53,16 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
         return await employeeService.GetSalaryCostByRoleMedDapper();
     }
 
+    [HttpGet("highestsalary")]
+    public async Task<ActionResult<Employee>> GetEmployeeWithHighestSalary()
+    {
+        var employee = await employeeService.GetEmployeeWithHighestSalary();
+
+        if (employee == null)
+        {
+            return NotFound();
+        }
+        return employee;
+    }
+
 }
