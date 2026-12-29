@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { Brodsmula } from '../../models/brodsmula';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { BrodsmulaService } from '../../brodsmula-service';
 
@@ -12,29 +11,31 @@ import { BrodsmulaService } from '../../brodsmula-service';
 export class Breadcrumb {
   constructor(
     private router: Router,
-    private route: ActivatedRoute,
-    private brodsmulaService: BrodsmulaService,
+    private activatedRoute: ActivatedRoute,
+    private brodsmulaService: BrodsmulaService
   ) {}
 
-  smulor: Brodsmula[] = [];
+  brodsmulor: { text: string; lank: string }[] = [];
 
   ngOnInit() {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        const delar = event.url.split('/');
-        const text = this.route.firstChild?.snapshot.data['brodsmula'];
-        const text2 = this.route.firstChild?.firstChild?.snapshot.data['brodsmula'];
-        console.log(this.route.firstChild?.snapshot.data);
-        this.smulor = [];
-        this.smulor.push({ text: text, lank: `/${delar[1]}` });
-        if (text2 && text2 !== text) {
-          this.smulor.push({ text: text2, lank: '' });
+        this.brodsmulor = [];
+        const text1 = this.activatedRoute.snapshot.firstChild?.data['brodsmula'];
+        const text2 = this.activatedRoute.snapshot.firstChild?.firstChild?.data['brodsmula'];
+        const path = '/' + this.activatedRoute.snapshot.firstChild?.routeConfig?.path;
+        this.brodsmulor.push({ text: text1, lank: path });
+        if (text2 && text2 !== text1) {
+          this.brodsmulor.push({ text: text2, lank: '' });
         }
       }
     });
+
+    // 2. Lyssna på namnet en gång. När Employee skickar ett namn
+    //    byts texten i den andra brödsmulan ut, om den finns.
     this.brodsmulaService.valtNamn.subscribe((namn) => {
-      if (this.smulor.length === 2) {
-        this.smulor[1].text = namn;
+      if (namn && this.brodsmulor.length > 1) {
+        this.brodsmulor[1].text = namn;
       }
     });
   }

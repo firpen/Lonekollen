@@ -14,7 +14,7 @@ export class Employee {
   constructor(
     private anstalldService: AnstalldService,
     private route: ActivatedRoute,
-    private brodsmulaService: BrodsmulaService,
+    private brodsmulaService: BrodsmulaService
   ) {}
 
   employee: Anstalld | null = null;
@@ -26,7 +26,9 @@ export class Employee {
   onApprove() {
     this.approve = true;
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => { this.approve = false; }, 3000)
+    this.timer = setTimeout(() => {
+      this.approve = false;
+    }, 3000);
   }
 
   ngOnInit() {
