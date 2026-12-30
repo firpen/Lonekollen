@@ -36,19 +36,19 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
     }
 
     [HttpGet("dapper/role/{role}")]
-    public async Task<ActionResult<List<Employee>>>GetEmployeesByRoleMedDapper(string role)
+    public async Task<ActionResult<List<Employee>>> GetEmployeesByRoleMedDapper(string role)
     {
         return await employeeService.GetByRollMedDapper(role);
     }
 
     [HttpGet("salarycostbyrole")]
-    public async Task<ActionResult<List<LonekostnadPerRoll>>>GetSalaryCostByRole()
+    public async Task<ActionResult<List<LonekostnadPerRoll>>> GetSalaryCostByRole()
     {
         return await employeeService.GetSalaryCostByRole();
     }
 
     [HttpGet("dapper/salarycostbyrole")]
-    public async Task<ActionResult<List<LonekostnadPerRoll>>>GetSalaryCostByRoleMedDapper()
+    public async Task<ActionResult<List<LonekostnadPerRoll>>> GetSalaryCostByRoleMedDapper()
     {
         return await employeeService.GetSalaryCostByRoleMedDapper();
     }
@@ -63,6 +63,17 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
             return NotFound();
         }
         return employee;
+    }
+
+    [HttpGet("averagesalarybyrole")]
+    public async Task<ActionResult<decimal>> GetAverageSalaryByRole(string role)
+    {
+        var salary = await employeeService.GetAverageSalaryByRole(role);
+        if (salary == null)
+        {
+            return NotFound();
+        }
+        return salary;
     }
 
 }

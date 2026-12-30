@@ -1,9 +1,9 @@
 <div>
-    @if (employee) {
+  @if (employee) {
     <app-payslip [anstalld]="employee" (approve)="onApprove()" />
-    }
-    @if (approve) {
-        <p>Lönespecen är godkänd.</p>
-    }
+  }
+  @if (approve) {
+    <p>Lönespecen är godkänd.</p>
+  }
 </div>
 <app-lonekostnad />

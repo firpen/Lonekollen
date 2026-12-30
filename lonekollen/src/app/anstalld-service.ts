@@ -7,8 +7,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class AnstalldService {
-
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   private apiUrl = 'http://localhost:5137/api/employee';
 
@@ -21,7 +20,10 @@ export class AnstalldService {
   }
 
   getEmployeeById(id: string): Observable<Anstalld> {
-    return this.http.get<Anstalld>(`${this.apiUrl}/${id}`)
+    return this.http.get<Anstalld>(`${this.apiUrl}/${id}`);
   }
 
+  getAverageSalaryByRole(role: string): Observable<number> {
+    return this.http.get<number>(`${this.apiUrl}/averagesalarybyrole?role=${role}`);
+  }
 }

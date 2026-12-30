@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Dapper;
 using Microsoft.Data.SqlClient;
+using Microsoft.AspNetCore.Identity;
 
 namespace LonekollenApi;
 
@@ -69,4 +70,15 @@ public class EmployeeService
         return await _db.Employees.OrderByDescending(e => e.Lon).FirstOrDefaultAsync();
     }
 
+    public async Task<decimal?> GetAverageSalaryByRole(string role)
+    {
+        var employees = await _db.Employees.Where(e => e.Roll == role).ToListAsync();
+
+        if (employees.Count == 0)
+        {
+            return null;
+        }
+
+        return employees.Average(e => e.Lon);
+    }
 }

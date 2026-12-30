@@ -31,10 +31,12 @@ Följande används mycket i SD Worx löneapp och ska tränas i det här projekte
 | `lastValueFrom` | RxJS-funktion som gör om en Observable till ett Promise, så att man kan använda `await` i stället för `subscribe`. Öva genom att skriva en metod i `AnstalldService` med både `subscribe` och `await lastValueFrom(...)` och jämföra dem. |
 | Wizard | Ett formulär i flera steg med "Nästa" och "Tillbaka", till exempel "Lägg till anställd": steg 1 personuppgifter, steg 2 roll och lön, steg 3 granska och spara. Tränar formulär och validering, delad data mellan stegen via en service med `BehaviorSubject`, `@Input`/`@Output` mellan steg-komponenter och föräldern, och till sist ett `POST`-anrop till backend (gärna i en transaktion). Stegen kan också vara child routes, så att breadcrumben visar var man är. |
 
-### Status (2026-12-23)
-- **Har övats:** `@Input`, `@Output`, `BehaviorSubject`, `ngOnChanges`, breadcrumbs, `setTimeout`, stored procedure med `FromSql`, `async`/`await`, Dapper (`QueryAsync` med och utan parameter), `using var`
+### Status (2026-12-29)
+- **Har övats:** `@Input`, `@Output`, `BehaviorSubject`, `ngOnChanges`, breadcrumbs, `setTimeout`, stored procedure med `FromSql`, `async`/`await`, Dapper (`QueryAsync` med och utan parameter), `using var`, `lastValueFrom`
+- **`lastValueFrom` (2026-12-29):** hämtningen i `Employee.ngOnInit` skrevs om från `subscribe` till `async` och `await lastValueFrom(...)` med `try`/`catch (err)`. Den gamla `subscribe`-koden ligger kvar bortkommenterad för jämförelse. Utvecklaren skrev koden själv med små ledtrådar (glömde först `async` och att använda värdet). Frågade om och förstod: att `lastValueFrom` gör om en Observable till ett Promise (som `Task` i C#), att den väntar på det *sista* värdet och därför bara fungerar på Observables som tar slut (HTTP, inte `router.events` eller `BehaviorSubject`), att `firstValueFrom` finns, varför man ändå ofta använder `subscribe` (avbryta, `pipe`-operatorer, Angulars standard), varför servicen ska returnera en Observable (låt den som anropar välja), och andra sätt att läsa en Observable (`async`-pipen och `toSignal`).
 - **Påbörjat:** Bootstrap, LINQ med `GroupBy`, `Count` och `Sum` och samma fråga i Dapper med SQL `GROUP BY` (lönekostnad per roll). Koden gjordes med mycket AI-hjälp. Utvecklaren förstår `GroupBy`, `Sum` och `Count` men behöver skriva en sådan fråga själv för att det ska fastna.
-- **Kvar:** transaktioner, `lastValueFrom`, wizard
+- **Medellön per roll (2026-12-29, branchen `averagesalarybyrole`):** uppgiften var först `GroupBy` för alla roller, men utvecklaren började på en enklare variant: en roll in och medellönen ut. Skrev själv `Where(e => e.Roll == role)` (efter förklaring, eftersom hen kände till `findByRole` från Spring men inte `Where`), en `foreach` med summa och division, och `decimal?` med `null` till `NotFound()` för okända roller. Kom själv fram till att `0` inte kan betyda "rollen finns inte", eftersom någon kan ha lönen 0. Körde fast på: `foreach (var e in lista)`, `=+` jämfört med `+=` och att summan ska deklareras före loopen, `Count` i stället för `length`, att `Count` (property på `List`) och `Count()` (LINQ) båda finns, att kontrollen måste ske före divisionen i servicen och inte efteråt i controllern, och query-parametrar (`?role=...`, som `@RequestParam` i Spring). AI:n visade `Average(e => e.Lon)` som ersättning för loopen. Det står inte om utvecklaren bytte till den. I frontend skrevs `getAverageSalaryByRole` i `AnstalldService` och komponenten `Averagesalarybyrole` (input med `[(ngModel)]`, knapp och `subscribe`), som visas i `Employees`. Körde fast på: `?role=` (namnet saknades), `error` och inte `err` i `subscribe`, och `[(ngModel)]="role"`. `GroupBy` för alla roller är fortfarande kvar att skriva själv.
+- **Kvar:** transaktioner, wizard
 
 ### "Bygg från början"-pass
 Utvecklaren vill ibland öva genom att bygga något helt själv, för att ta fram kunskapen ur minnet i stället för att läsa om gammal kod. Så går ett pass till:
@@ -90,8 +92,8 @@ Frontend (kör i `lonekollen/`):
 
 ### Backend
 - `Program.cs`: registrerar tjänsterna (DI), OpenAPI (bara i Development), CORS för `http://localhost:4200` och controllers
-- `Controllers/EmployeeController.cs` (alla `async`), under `/api/employee`: `GET /`, `GET /{id}`, `GET /role/{role}` och `GET /salarycostbyrole`. Samma fast med Dapper: `GET /dapper`, `GET /dapper/role/{role}` och `GET /dapper/salarycostbyrole`
-- `Service/EmployeeService.cs`: registrerad som scoped. Hämtar med EF Core via `LonekollenDbContext` (`ToListAsync`, `FirstOrDefaultAsync`) och med Dapper via en egen `SqlConnection` i `using var` (`QueryAsync`). `GetByRoll` anropar en stored procedure med `FromSql`. `GetSalaryCostByRole` grupperar med LINQ (`GroupBy`, `Count`, `Sum`), och Dapper-versionen gör samma sak med SQL `GROUP BY`
+- `Controllers/EmployeeController.cs` (alla `async`), under `/api/employee`: `GET /`, `GET /{id}`, `GET /role/{role}`, `GET /salarycostbyrole`, `GET /highestsalary` och `GET /averagesalarybyrole?role=...` (404 om rollen saknas). Samma fast med Dapper: `GET /dapper`, `GET /dapper/role/{role}` och `GET /dapper/salarycostbyrole`
+- `Service/EmployeeService.cs`: registrerad som scoped. Hämtar med EF Core via `LonekollenDbContext` (`ToListAsync`, `FirstOrDefaultAsync`) och med Dapper via en egen `SqlConnection` i `using var` (`QueryAsync`). `GetByRoll` anropar en stored procedure med `FromSql`. `GetSalaryCostByRole` grupperar med LINQ (`GroupBy`, `Count`, `Sum`), och Dapper-versionen gör samma sak med SQL `GROUP BY`. `GetEmployeeWithHighestSalary` använder `OrderByDescending` och `FirstOrDefaultAsync`. `GetAverageSalaryByRole` filtrerar med `Where` och returnerar `decimal?` (`null` när inga anställda har rollen)
 - `Models/LonekostnadPerRoll.cs`: DTO med `Roll`, `Antal` och `TotalLon`
 - `Data/LonekollenDbContext.cs`: EF Core-kontext med `Employees`. Tre anställda seedas med `HasData` i `OnModelCreating`. Connection-strängen `LonekollenDb` ligger i user secrets, inte i appsettings
 - `Migrations/`: `InitialCreate`, `SeedEmployees` och `SpHamtaAnstalldaMedRoll` (skapar proceduren `sp_HamtaAnstalldaMedRoll`). Kör `dotnet ef database update` för att skapa databasen
@@ -103,15 +105,16 @@ Frontend (kör i `lonekollen/`):
 - `app.html` är ramen: en meny med `routerLink` och `routerLinkActive`, sedan `<app-breadcrumb />` och `<router-outlet />`
 - Komponenter ligger i `src/app/components/`:
   - `Employees`: listan över anställda och sökning på roll
-  - `Employee`: sidan för en anställd. Hämtar den anställda och visar `Payslip`
+  - `Employee`: sidan för en anställd. Hämtar den anställda med `await lastValueFrom(...)` i en `async ngOnInit`, skickar namnet till `BrodsmulaService` och visar `Payslip`
   - `Payslip`: tar emot `anstalld` via `@Input`, räknar skatt och nettolön i `ngOnChanges` och skickar `approve` via `@Output`
   - `Lonekostnad`: visar lönekostnad per roll i en Bootstrap-tabell när man klickar på en knapp
+  - `Averagesalarybyrole`: ett fält för roll och en knapp som visar medellönen för rollen. Visas inuti `Employees`. (Det finns också en oanvänd komponent `Averagepaycostbyrole` som troligen kan tas bort)
   - `Breadcrumb`: lyssnar på `NavigationEnd` och bygger en array av `{ text, lank }` från routernas `data` på två nivåer (`firstChild` och `firstChild.firstChild`). Länken till första nivån tas från `routeConfig.path`. En separat `subscribe` på `valtNamn` byter ut texten i den andra brödsmulan mot namnet
 - `brodsmula-service.ts`: `valtNamn` (`BehaviorSubject<string>`) skickar den anställdas namn från `Employee` till `Breadcrumb`
 - `lonekostnad-service.ts`: `getLonekostandPerRoll()` hämtar `GET /api/employee/salarycostbyrole`
 - Modeller i `models/`: `Anstalld` och `lonekostnad` i `lonekostnadperroll.ts`. Typen för en brödsmula skrivs direkt i `Breadcrumb` i varv 2 (modellen `Brodsmula` från varv 1 är borttagen)
 - Appen byggs om från grunden. De tidigare testkomponenterna för `@Input`/`@Output` (`AnstalldKort`, `Detaljpanel`, `AnstalldaSida`, `LonespecSida`) är borttagna men finns i git-historiken.
-- `anstalld-service.ts`: `getEmployees()`, `getEmployeeById(id)` och `getEmployeesByRole(role)` anropar API:t med `HttpClient` och returnerar en Observable
+- `anstalld-service.ts`: `getEmployees()`, `getEmployeeById(id)`, `getEmployeesByRole(role)` och `getAverageSalaryByRole(role)` anropar API:t med `HttpClient` och returnerar en Observable
 - Modellen `Anstalld` (`models/anstalld.ts`) motsvarar backendens `Employee`, med fält i camelCase
 
 ## Konventioner
@@ -120,6 +123,7 @@ Frontend (kör i `lonekollen/`):
 - C# använder nullable reference types och file-scoped namespaces. `EmployeeController` använder primary constructor, medan `EmployeeService` och `LonekollenDbContext` har vanliga konstruktorer
 
 ## Möjliga nästa steg
-- Nästa varv av brödsmulorna (se "Återkommande övning: brödsmulor") när det har gått några dagar
-- Skriva en LINQ-fråga med `GroupBy` själv, utan AI-hjälp (se "Påbörjat" under Status)
-- Lärandemål som är kvar: transaktioner, `lastValueFrom` och wizard
+- **Quiz på alla koncept som har övats** (utvecklaren bad om det 2026-12-29). Ta en fråga i taget, korta frågor, och ta med punkterna under "Att repetera". Notera efteråt vad som var osäkert
+- Nästa varv av brödsmulorna (se "Återkommande övning: brödsmulor") om en eller två dagar efter 2026-12-29
+- Skriva en LINQ-fråga med `GroupBy` själv, utan AI-hjälp (se "Påbörjat" under Status), till exempel medellön för **alla** roller på en gång med `GroupBy` och `Average`
+- Lärandemål som är kvar: transaktioner och wizard

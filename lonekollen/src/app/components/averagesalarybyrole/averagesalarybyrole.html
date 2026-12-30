@@ -1,0 +1,7 @@
+<p>Average Salary By Role</p>
+<label>Role</label>
+<input placeholder="Role" type="text" name="role" [(ngModel)]="role" />
+<button (click)="getAverageSalaryByRole()">Enter</button>
+@if (answere) {
+  <p>{{ this.role + ' have ' + this.averageSalary + ' kr in average salary' }}</p>
+}

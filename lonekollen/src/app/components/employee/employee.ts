@@ -3,6 +3,7 @@ import { Anstalld } from '../../models/anstalld';
 import { AnstalldService } from '../../anstalld-service';
 import { ActivatedRoute } from '@angular/router';
 import { BrodsmulaService } from '../../brodsmula-service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-employee',
@@ -14,7 +15,7 @@ export class Employee {
   constructor(
     private anstalldService: AnstalldService,
     private route: ActivatedRoute,
-    private brodsmulaService: BrodsmulaService
+    private brodsmulaService: BrodsmulaService,
   ) {}
 
   employee: Anstalld | null = null;
@@ -31,7 +32,7 @@ export class Employee {
     }, 3000);
   }
 
-  ngOnInit() {
+  async ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id');
 
     if (id === null) {
@@ -39,7 +40,17 @@ export class Employee {
       return;
     }
 
-    this.anstalldService.getEmployeeById(id).subscribe({
+    try {
+      const anstalld = await lastValueFrom(this.anstalldService.getEmployeeById(id));
+      if (anstalld) {
+        this.employee = anstalld;
+        this.brodsmulaService.valtNamn.next(anstalld.namn);
+      }
+    } catch (err) {
+      console.log(err);
+    }
+
+    /* this.anstalldService.getEmployeeById(id).subscribe({
       next: (anstalld) => {
         this.employee = anstalld;
         this.brodsmulaService.valtNamn.next(anstalld.namn);
@@ -48,5 +59,6 @@ export class Employee {
         console.log(err);
       },
     });
+    */
   }
 }

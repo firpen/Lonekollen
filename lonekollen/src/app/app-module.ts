@@ -17,11 +17,12 @@ import { Employee } from './components/employee/employee';
 import { Payslip } from './components/payslip/payslip';
 import { Lonekostnad } from './components/lonekostnad/lonekostnad';
 import { Breadcrumb } from './components/breadcrumb/breadcrumb';
+import { Averagesalarybyrole } from './components/averagesalarybyrole/averagesalarybyrole';
 
 registerLocaleData(localeSv);
 
 @NgModule({
-  declarations: [App, Employees, Employee, Payslip, Lonekostnad, Breadcrumb],
+  declarations: [App, Employees, Employee, Payslip, Lonekostnad, Breadcrumb, Averagesalarybyrole],
   imports: [BrowserModule, AppRoutingModule, FormsModule],
   providers: [
     provideBrowserGlobalErrorListeners(),
