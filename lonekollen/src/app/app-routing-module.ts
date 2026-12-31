@@ -6,13 +6,13 @@ import { Employee } from './components/employee/employee';
 
 const routes: Routes = [
   { path: '', redirectTo: 'anstallda', pathMatch: 'full' },
-  { path: 'lonekostnad', data: { brodsmula: 'Lönekostnad' }, component: Lonekostnad },
+  { path: 'lonekostnad', component: Lonekostnad, data: { brodsmula: 'Lönekostnad' } },
   {
     path: 'anstallda',
     data: { brodsmula: 'Anställda' },
     children: [
-      { path: ':id', component: Employee, data: { brodsmula: 'Anställd' } },
       { path: '', component: Employees },
+      { path: ':id', component: Employee, data: { brodsmula: 'Anställd' } },
     ],
   },
 ];

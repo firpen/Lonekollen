@@ -1,15 +1,11 @@
-<nav>
-  <ol class="breadcrumb">
-    @for (smula of brodsmulor; track $index) {
-      @if (smula.lank) {
+<ol class="breadcrumb">
+  @for (smula of brodsmulor; track $index) {
+    @if (smula.lank) {
         <li class="breadcrumb-item">
           <a [routerLink]="smula.lank">{{ smula.text }}</a>
         </li>
-      } @else {
-        <li class="breadcrumb-item active">
-          {{ smula.text }}
-        </li>
-      }
+    } @else {
+        <li class="breadcrumb-item active">{{ smula.text }}</li>
     }
-  </ol>
-</nav>
+  }
+</ol>
