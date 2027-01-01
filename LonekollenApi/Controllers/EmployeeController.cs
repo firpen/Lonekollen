@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 
 namespace LonekollenApi;
 
@@ -74,6 +75,12 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
             return NotFound();
         }
         return salary;
+    }
+
+    [HttpGet("averagesalaryperrole")]
+    public async Task<ActionResult<List<SalaryByRole>>> GetAverageSalaryByRole()
+    {
+        return await employeeService.GetAverageSalaryByRole();    
     }
 
 }

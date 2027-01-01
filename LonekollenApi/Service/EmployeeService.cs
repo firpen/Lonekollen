@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Identity;
+using System.ComponentModel;
+using System.Numerics;
 
 namespace LonekollenApi;
 
@@ -80,5 +82,23 @@ public class EmployeeService
         }
 
         return employees.Average(e => e.Lon);
+    }
+
+    public async Task<List<SalaryByRole>> GetAverageSalaryByRole()
+    {
+        // Skapar en lista med listor. Varje roll blir en lista i listan och får en etikett (key)
+        var employees = await _db.Employees.GroupBy(e => e.Roll).ToListAsync();
+        List<SalaryByRole> medellon = new List<SalaryByRole>();
+        foreach (var roll in employees)
+        {
+            decimal sum = 0;
+            foreach (var e in roll)
+            {
+                sum += e.Lon;
+            }
+            sum = sum / roll.Count();
+            medellon.Add(new SalaryByRole { Total = sum, Roll = roll.Key });
+        }
+        return medellon;
     }
 }
